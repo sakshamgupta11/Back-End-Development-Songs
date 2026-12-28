@@ -74,4 +74,20 @@ def get_song_by_id(id):
         return jsonify({"message": "song with id not found"}), 404
 
     return jsonify(parse_json(song)), 200
+@app.route('/song', methods=['POST'])
+def create_song():
+    song = request.get_json()
+
+    existing_song = db.songs.find_one({"id": song["id"]})
+
+    if existing_song:
+        return jsonify({
+            "Message": f"song with id {song['id']} already present"
+        }), 302
+
+    result = db.songs.insert_one(song)
+
+    return jsonify({
+        "inserted id": parse_json(result.inserted_id)
+    }), 201
 ######################################################################
