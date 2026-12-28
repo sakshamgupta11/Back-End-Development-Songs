@@ -90,4 +90,26 @@ def create_song():
     return jsonify({
         "inserted id": parse_json(result.inserted_id)
     }), 201
+@app.route('/song/<int:id>', methods=['PUT'])
+def update_song(id):
+    song = request.get_json()
+
+    existing_song = db.songs.find_one({"id": id})
+
+    if existing_song is None:
+        return jsonify({"message": "song not found"}), 404
+
+    result = db.songs.update_one(
+        {"id": id},
+        {"$set": song}
+    )
+
+    if result.modified_count == 0:
+        return jsonify({
+            "message": "song found, but nothing updated"
+        }), 200
+
+    updated_song = db.songs.find_one({"id": id})
+
+    return jsonify(parse_json(updated_song)), 201
 ######################################################################
