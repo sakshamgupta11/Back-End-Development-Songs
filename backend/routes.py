@@ -59,4 +59,9 @@ def health():
 def count():
     total_songs = db.songs.count_documents({})
     return jsonify({"count": total_songs}), 200
+
+@app.route('/song', methods=['GET'])
+def songs():
+    all_songs = db.songs.find({})
+    return jsonify({"songs": parse_json(list(all_songs))}), 200
 ######################################################################
