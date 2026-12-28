@@ -49,8 +49,7 @@ def parse_json(data):
     return json.loads(json_util.dumps(data))
 
 ######################################################################
-# INSERT CODE HERE
-@app.route('/health', methods=['GET'])
+# INSERT CODE HERE@app.route('/health', methods=['GET'])
 def health():
     return jsonify({"status": "OK"}), 200
 
@@ -60,8 +59,19 @@ def count():
     total_songs = db.songs.count_documents({})
     return jsonify({"count": total_songs}), 200
 
+
 @app.route('/song', methods=['GET'])
 def songs():
     all_songs = db.songs.find({})
     return jsonify({"songs": parse_json(list(all_songs))}), 200
+
+
+@app.route('/song/<int:id>', methods=['GET'])
+def get_song_by_id(id):
+    song = db.songs.find_one({"id": id})
+
+    if song is None:
+        return jsonify({"message": "song with id not found"}), 404
+
+    return jsonify(parse_json(song)), 200
 ######################################################################
