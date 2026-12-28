@@ -112,4 +112,12 @@ def update_song(id):
     updated_song = db.songs.find_one({"id": id})
 
     return jsonify(parse_json(updated_song)), 201
+@app.route('/song/<int:id>', methods=['DELETE'])
+def delete_song(id):
+    result = db.songs.delete_one({"id": id})
+
+    if result.deleted_count == 0:
+        return jsonify({"message": "song not found"}), 404
+
+    return '', 204
 ######################################################################
