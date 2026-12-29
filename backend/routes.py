@@ -1,3 +1,4 @@
+
 from . import app
 import os
 import json
@@ -16,6 +17,7 @@ songs_list: list = json.load(open(json_url))
 
 # client = MongoClient(
 #     f"mongodb://{app.config['MONGO_USERNAME']}:{app.config['MONGO_PASSWORD']}@localhost")
+
 mongodb_service = os.environ.get('MONGODB_SERVICE')
 mongodb_username = os.environ.get('MONGODB_USERNAME')
 mongodb_password = os.environ.get('MONGODB_PASSWORD')
@@ -33,7 +35,6 @@ if mongodb_username and mongodb_password:
 else:
     url = f"mongodb://{mongodb_service}"
 
-
 print(f"connecting to url: {url}")
 
 try:
@@ -45,11 +46,16 @@ db = client.songs
 db.songs.drop()
 db.songs.insert_many(songs_list)
 
+
 def parse_json(data):
     return json.loads(json_util.dumps(data))
 
+
 ######################################################################
-# INSERT CODE HERE@app.route('/health', methods=['GET'])
+# RETURN HEALTH OF THE APP
+######################################################################
+
+@app.route('/health', methods=['GET'])
 def health():
     return jsonify({"status": "OK"}), 200
 
@@ -74,6 +80,8 @@ def get_song_by_id(id):
         return jsonify({"message": "song with id not found"}), 404
 
     return jsonify(parse_json(song)), 200
+
+
 @app.route('/song', methods=['POST'])
 def create_song():
     song = request.get_json()
@@ -90,6 +98,8 @@ def create_song():
     return jsonify({
         "inserted id": parse_json(result.inserted_id)
     }), 201
+
+
 @app.route('/song/<int:id>', methods=['PUT'])
 def update_song(id):
     song = request.get_json()
@@ -112,6 +122,8 @@ def update_song(id):
     updated_song = db.songs.find_one({"id": id})
 
     return jsonify(parse_json(updated_song)), 201
+
+
 @app.route('/song/<int:id>', methods=['DELETE'])
 def delete_song(id):
     result = db.songs.delete_one({"id": id})
@@ -120,4 +132,6 @@ def delete_song(id):
         return jsonify({"message": "song not found"}), 404
 
     return '', 204
+
+
 ######################################################################
